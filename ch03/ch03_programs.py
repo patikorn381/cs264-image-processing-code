@@ -3,7 +3,7 @@
 """
 
 # ======================================================================
-# โปรแกรม 3.1: การจำลองสัญญาณรบกวนแบบเกาส์เซียนและแบบเกลือและพริกไทย
+# โปรแกรม 3.1: การจำลองสัญญาณรบกวนแบบเกาส์เซียนและแบบซอลต์แอนด์เปปเปอร์
 # ======================================================================
 import numpy as np
 import cv2
@@ -17,7 +17,7 @@ def add_gaussian_noise(f, sigma, rng):
     return np.clip(np.round(g), 0, 255).astype(np.uint8)
 
 def add_salt_pepper_noise(f, Ps, Pp, rng):
-    """เติมสัญญาณรบกวนแบบเกลือและพริกไทย ด้วยความน่าจะเป็น Ps และ Pp"""
+    """เติมสัญญาณรบกวนแบบซอลต์แอนด์เปปเปอร์ ด้วยความน่าจะเป็น Ps และ Pp"""
     g = f.copy()
     u = rng.random(f.shape)  # ค่าสุ่มสม่ำเสมอในช่วง [0, 1)
     g[u < Pp] = 0  # พริกไทย
@@ -32,7 +32,7 @@ cv2.imwrite("camera_gauss20.png", g1)
 cv2.imwrite("camera_sp05.png", g2)
 clipped = np.mean((g1 == 0) | (g1 == 255))
 print(f"ร้อยละของพิกเซลที่ถูกตัดค่า: {100*clipped:.2f}")
-print(f"ร้อยละของพิกเซลเกลือและพริกไทย: {100*np.mean(g2 != f):.2f}")
+print(f"ร้อยละของพิกเซลซอลต์แอนด์เปปเปอร์: {100*np.mean(g2 != f):.2f}")
 
 
 # ======================================================================
@@ -155,8 +155,8 @@ def read(name):
 
 cases = {
     "เกาส์เซียน σ = 20": read("camera_gauss20.png"),
-    "เกลือและพริกไทย P = 0.05": read("camera_sp05.png"),
-    "เกลือและพริกไทย P = 0.30": add_salt_pepper_noise(
+    "ซอลต์แอนด์เปปเปอร์ P = 0.05": read("camera_sp05.png"),
+    "ซอลต์แอนด์เปปเปอร์ P = 0.30": add_salt_pepper_noise(
         f, 0.15, 0.15, np.random.default_rng(30))}
 for name, g in cases.items():
     print(name)
@@ -220,7 +220,7 @@ for K in [10, 20, 30, 40]:
 
 
 # ======================================================================
-# โปรแกรม 3.6: ตัวกรองแบบสองด้าน
+# โปรแกรม 3.6: ตัวกรองไบลาเทอรัล
 # ======================================================================
 import numpy as np
 import cv2
@@ -233,7 +233,7 @@ def ssim(f, g):  # ตั้งค่าเดียวกับโปรแก�
         sigma=1.5, use_sample_covariance=False)
 
 def bilateral(g, radius, sigma_d, sigma_r):
-    """ตัวกรองแบบสองด้านตามสมการที่ (3.33)–(3.36)
+    """ตัวกรองไบลาเทอรัลตามสมการที่ (3.33)–(3.36)
     หน้าต่างวงกลมรัศมี radius"""
     g = g.astype(np.float64)
     # mode="reflect" ตรงกับ BORDER_REFLECT_101
@@ -278,11 +278,11 @@ print(f"d = 12, σcolor = 100, σspace = 150  "
       f"PSNR = {cv2.PSNR(f, out):5.2f} dB  "
       f"SSIM = {ssim(f, out):.4f}")
 
-# 4) สัญญาณรบกวนแบบเกลือและพริกไทย
+# 4) สัญญาณรบกวนแบบซอลต์แอนด์เปปเปอร์
 g_sp = cv2.imread("camera_sp05.png", cv2.IMREAD_GRAYSCALE)
 for sr in [30, 50, 100]:
     out = cv2.bilateralFilter(g_sp, -1, sr, 2)
-    print(f"เกลือและพริกไทย σ_r = {sr:3d}  "
+    print(f"ซอลต์แอนด์เปปเปอร์ σ_r = {sr:3d}  "
           f"PSNR = {cv2.PSNR(f, out):5.2f} dB")
 
 
@@ -338,7 +338,8 @@ def filters(g, s):
         "มัธยฐานปรับตัว": lambda: adaptive_median(g, 7),
         "แอนไอโซทรอปิก":
             lambda: anisotropic_diffusion(g, 10, 1.5 * s),
-        "สองด้าน": lambda: cv2.bilateralFilter(g, -1, 2.5 * s, 2),
+        "ไบลาเทอรัล": lambda: cv2.bilateralFilter(
+            g, -1, 2.5 * s, 2),
         "NLM": lambda: cv2.fastNlMeansDenoising(
             g, None, h=s, templateWindowSize=7,
             searchWindowSize=21)}
@@ -390,17 +391,17 @@ for fname, run in filters(g, 20).items():
     print(f"  {fname:16s} {1000 * np.median(t):8.1f}")
 
 # สัญญาณรบกวนผสม: เกาส์เซียน σ_η = 20
-# ร่วมกับเกลือและพริกไทย P = 0.05 (ภาพ camera)
+# ร่วมกับซอลต์แอนด์เปปเปอร์ P = 0.05 (ภาพ camera)
 f = images["camera"]
 g = gaussian_noise(f, 20, np.random.default_rng(77))
 g = salt_pepper(g, 0.05, np.random.default_rng(78))
 def bil(x):
     return cv2.bilateralFilter(x, -1, 50, 2)
 mixed = {"ไม่กรอง": g,
-         "สองด้านอย่างเดียว": bil(g),
+         "ไบลาเทอรัลอย่างเดียว": bil(g),
          "มัธยฐาน 3×3 อย่างเดียว": cv2.medianBlur(g, 3),
-         "มัธยฐาน 3×3 แล้วสองด้าน": bil(cv2.medianBlur(g, 3)),
-         "มัธยฐานปรับตัว แล้วสองด้าน": bil(adaptive_median(g, 7))}
+         "มัธยฐาน 3×3 แล้วไบลาเทอรัล": bil(cv2.medianBlur(g, 3)),
+         "มัธยฐานปรับตัว แล้วไบลาเทอรัล": bil(adaptive_median(g, 7))}
 print("\nสัญญาณรบกวนผสม")
 for n, out in mixed.items():
     print(f"  {n:26s} PSNR = {cv2.PSNR(f, out):5.2f} dB  "
@@ -422,7 +423,7 @@ psf = np.ones((1, L)) / L                 # สมการที่ (3.37)
 
 def degrade(f, psf, sigma, rng):
     """g = h * f + η ตามสมการที่ (3.4)"""
-    g = ndi.convolve(f, psf, mode="wrap")  # สังวัตนาการแบบวน
+    g = ndi.convolve(f, psf, mode="wrap")  # คอนโวลูชันแบบวน
     return g + rng.normal(0, sigma, f.shape)
 
 rng = np.random.default_rng(264)

@@ -108,12 +108,12 @@ print("A ⊕ B =\n", dil(A, B_cross),
       "\n|A ⊕ B| =", int(dil(A, B_cross).sum()))
 print("|A ⊖ B| =", int(ero(A, B_cross).sum()))   # 0 คือเซตว่าง
 
-# ตรวจภาวะคู่กัน (สมการที่ (6.20)): B กากบาทสมมาตร จึงได้ B̂ = B
+# ตรวจดูอัลลิตี (สมการที่ (6.20)): B กากบาทสมมาตร จึงได้ B̂ = B
 # นอกภาพของ A เป็น 0 จึงต้องให้นอกภาพของ A^c เป็น 1
 lhs = 1 - ero(A, B_cross)
 rhs = cv2.dilate(1 - A, B_cross, borderType=cv2.BORDER_CONSTANT,
                  borderValue=1)
-print("ภาวะคู่กันเป็นจริง:", np.array_equal(lhs, rhs))
+print("ดูอัลลิตีเป็นจริง:", np.array_equal(lhs, rhs))
 
 # ตัวอย่างที่ 6.8: การเปิดลบจุดรบกวนและส่วนยื่นออก
 block = [(x, y) for x in range(1, 4) for y in range(2, 5)]
@@ -156,7 +156,8 @@ filled = Rg | X
 print("จำนวนรอบจนคงที่ =", k, " พื้นที่ก่อนเติม =", int(Rg.sum()),
       " หลังเติม =", int(filled.sum()))
 print("ตรงกับ SciPy:",
-      np.array_equal(filled, ndi.binary_fill_holes(Rg).astype(np.uint8)))
+      np.array_equal(filled,
+                     ndi.binary_fill_holes(Rg).astype(np.uint8)))
 
 
 # ======================================================================

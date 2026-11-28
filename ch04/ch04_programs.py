@@ -392,9 +392,9 @@ def pool_scene(A_wave, rng, n=256):
 pre = {"ไม่กรอง": lambda f: f,
        "เกาส์เซียน σ = 2":
            lambda f: cv2.GaussianBlur(f, (0, 0), 2),
-       "สองด้าน (หัวข้อ 3.6.4)":
+       "ไบลาเทอรัล (หัวข้อ 3.6.4)":
            lambda f: cv2.bilateralFilter(f, 12, 100, 150),
-       "สองด้าน σr = 30":
+       "ไบลาเทอรัล σr = 30":
            lambda f: cv2.bilateralFilter(f, -1, 30, 2)}
 print("คลื่น  การกรองก่อน Canny       (T_low, T_high)  "
       "ขอบวัตถุที่พบ  ขอบปลอมในน้ำ")

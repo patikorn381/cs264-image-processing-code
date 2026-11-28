@@ -73,7 +73,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 def quantize(f, k):
-    """ลดภาพ uint8 ให้เหลือ L = 2**k ระดับ ตามสมการ (1.8)"""
+    """ลดภาพ uint8 ให้เหลือ L = 2**k ระดับ ตามสมการที่ (1.8)"""
     s = 8 - k
     # เลื่อนบิตขวาก่อน จึงไม่เกิดค่าล้นของ uint8
     return (f >> s) << s
@@ -111,16 +111,16 @@ x, y = 2, 1
 print(f"f({x},{y}) = {f[y, x]}")
 
 flat = f.ravel()             # เรียงเป็นหนึ่งมิติแบบเรียงตามแถว
-i = y * N + x                        # สมการ (1.11)
+i = y * N + x                        # สมการที่ (1.11)
 print(f"ดัชนี i = {i}, ค่า = {flat[i]}")
-print(f"ย้อนกลับ: y = {i // N}, x = {i % N}")   # สมการ (1.12)
+print(f"ย้อนกลับ: y = {i // N}, x = {i % N}")   # สมการที่ (1.12)
 print("strides ของภาพระดับเทา:", f.strides)
 
 # ภาพสีขนาด 640 x 480 ที่ OpenCV เก็บเป็นลำดับ B, G, R
 img = np.zeros((480, 640, 3), dtype=np.uint8)
 img[50, 100] = (10, 20, 30)          # (B, G, R) ที่ x = 100, y = 50
 C = img.shape[2]
-i = (50 * 640 + 100) * C + 2         # สมการ (1.13) ช่องสีแดง c = 2
+i = (50 * 640 + 100) * C + 2         # สมการที่ (1.13) ช่องสีแดง c = 2
 print(f"ดัชนีช่องสีแดง i = {i}, ค่า = {img.ravel()[i]}")
 print("strides ของภาพสี:", img.strides)
 
@@ -177,7 +177,7 @@ if not os.path.exists("astronaut.png"):
 color = cv2.imread("astronaut.png", cv2.IMREAD_COLOR)
 if color is None:
     raise FileNotFoundError("ไม่พบไฟล์ astronaut.png")
-gray = cv2.cvtColor(color, cv2.COLOR_BGR2GRAY)  # สมการ (1.21)
+gray = cv2.cvtColor(color, cv2.COLOR_BGR2GRAY)  # สมการที่ (1.21)
 T = 128
 binary = np.where(gray >= T, 1, 0).astype(np.uint8)  # (1.22)
 
@@ -219,7 +219,7 @@ import numpy as np
 
 def brightness_contrast(f):
     """คืนค่าความสว่าง B, ความเปรียบต่าง C และ sigma
-    ตามสมการ (1.26)-(1.28)"""
+    ตามสมการที่ (1.26)-(1.28)"""
     f = f.astype(np.float64)
     B = f.mean()
     C = ((f - B) ** 2).mean()
@@ -233,7 +233,7 @@ for name, f in [("A", fA), ("B", fB)]:
     print(f"ภาพ {name}: B = {B:.2f}, C = {C:.2f}, "
           f"sigma = {s:.2f}")
 
-# ตรวจสอบสมการ (1.29)-(1.30) ด้วยการแปลงเชิงเส้น g = a f + b
+# ตรวจสอบสมการที่ (1.29)-(1.30) ด้วยการแปลงเชิงเส้น g = a f + b
 f = cv2.imread("cameraman.png", cv2.IMREAD_GRAYSCALE)
 if f is None:
     raise FileNotFoundError("ไม่พบไฟล์ cameraman.png")
